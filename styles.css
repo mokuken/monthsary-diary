@@ -1,0 +1,245 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #eda4bd;
+  /* Use an elegant serif for body text so letters feel formal and warm */
+  font-family: "Playfair Display", serif;
+  text-align: center;
+  color: #3b2f2f;
+}
+
+/* Prevent layout shift on small/tight viewports by defaulting min-height */
+body.modal-open {
+  overflow: hidden; /* prevent background/page scrolling while modal open */
+}
+
+.read-me {
+  padding: 12px 26px;
+  margin-top: 20px;
+  border-radius: 30px;
+  background-color: #eed5c2;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  /* Use a flowing script for the button to feel romantic */
+  font-family: "Great Vibes", cursive;
+  font-size: 1.35rem;
+  color: #6b2f3b;
+  box-shadow: 0 6px 12px rgba(107, 47, 59, 0.12);
+  transition: transform 180ms ease, box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.read-me:hover,
+.read-me:focus {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(107, 47, 59, 0.18);
+  background-color: #f3d9c9;
+  outline: none;
+}
+
+.read-me:active {
+  transform: translateY(0) scale(0.995);
+  box-shadow: 0 5px 10px rgba(107, 47, 59, 0.1);
+}
+
+body h1 {
+  /* Large script heading for a love-letter tone */
+  font-family: "Great Vibes", cursive;
+  font-size: 3.4em;
+  color: #fff7fb;
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+  letter-spacing: 0.02em;
+  margin-top: 6px;
+}
+
+h2 {
+  font-size: 2em;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.letter-modal {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 18px;
+  border-radius: 12px;
+  /* make the modal container itself near-opaque so the letter stands out */
+  /* backdrop blur adds separation from page content */
+  backdrop-filter: blur(6px) saturate(1.05);
+  width: 80%;
+  max-width: 600px;
+  max-height: 90vh; /* keep modal inside viewport */
+  overflow: auto; /* scroll inside modal if content is tall */
+}
+
+/* when modal has .open it becomes visible */
+.letter-modal.open {
+  display: block;
+  z-index: 50;
+}
+
+/* subtle backdrop to dim the page behind the modal */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  /* increase opacity so modal content reads clearly */
+  background: rgba(0, 0, 0, 0.62);
+  z-index: 40;
+  display: none;
+}
+.modal-backdrop.open {
+  display: block;
+}
+
+.letter-paper {
+  background-color: rgba(255, 250, 244, 0.98);
+  padding: 26px 28px;
+  border-radius: 14px;
+  /* fixed-width outer border that wraps around the paper */
+  border: 6px solid #d9a79a;
+  box-shadow: 0 10px 24px rgba(59, 47, 47, 0.08);
+  margin-bottom: 20px;
+  overflow: auto;
+  /* slightly textured feel via subtle inner shadow */
+  background-image: radial-gradient(rgba(0, 0, 0, 0.01) 1px, transparent 1px);
+  background-size: 12px 12px;
+  position: relative; /* for decorative pseudo-element */
+}
+
+/* decorative inner ring to give a framed, circulating border effect */
+.letter-paper::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(137, 82, 76, 0.12);
+  pointer-events: none;
+}
+
+.letter-paper img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+  margin-bottom: 15px;
+  max-height: 40vh; /* avoid very tall images on short viewports */
+  object-fit: cover;
+}
+
+.letter-content {
+  /* Serif text with comfortable line-height to read like a letter */
+  font-family: "Playfair Display", serif;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: #4a2f2f;
+  text-align: left;
+  margin: 0.25rem 0 0.25rem 0;
+  white-space: pre-wrap;
+  font-style: italic;
+}
+
+/* Decorative drop cap for a romantic opening */
+.letter-content::first-letter {
+  float: left;
+  font-size: 3.2rem;
+  line-height: 1;
+  padding-right: 8px;
+  padding-left: 2px;
+  font-weight: 700;
+  color: #8b3a46;
+  font-family: "Great Vibes", cursive;
+}
+
+/* place navigation buttons at the modal edges: prev on the left, next on the right */
+.letter-btns {
+  position: relative;
+  height: 48px; /* reserve space for absolutely-positioned buttons */
+  margin-top: 12px;
+}
+
+.letter-btns button {
+  position: absolute;
+  bottom: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background-color: #eed5c2;
+  border: 1px solid rgba(90, 43, 49, 0.08);
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.09);
+  font-family: "Playfair Display", serif;
+  color: #5a2b31;
+  transition: transform 140ms ease, box-shadow 140ms ease,
+    background-color 140ms ease, color 140ms ease;
+}
+
+.letter-btns .Previous-letter {
+  left: 18px;
+}
+
+.letter-btns .Next-letter {
+  right: 18px;
+}
+
+.letter-btns button:hover,
+.letter-btns button:focus {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(90, 43, 49, 0.12);
+  background-color: #f6e2d6;
+  color: #442127;
+  outline: none;
+}
+
+.letter-btns button:active {
+  transform: translateY(0) scale(0.995);
+  box-shadow: 0 6px 12px rgba(90, 43, 49, 0.08);
+}
+
+/* Responsive adjustments for the iTel Pad 10.1" (1280x800) and similar-sized tablets.
+       We target devices with width up to 1280px and height up to 800px to avoid scrolling. */
+@media (max-width: 1280px) and (max-height: 800px) {
+  body {
+    height: 100vh; /* ensure viewport-filling layout */
+  }
+
+  body h1 {
+    font-size: 2.2em; /* smaller headings for tablet */
+  }
+
+  img[alt="Kawaii Bunny"] {
+    width: 180px !important; /* reduce bunny size so it doesn't push content */
+  }
+
+  .letter-modal {
+    width: 92%;
+    max-width: 720px;
+    padding: 14px;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .letter-paper {
+    padding: 12px;
+  }
+
+  .letter-btns button {
+    padding: 8px 14px;
+    font-size: 0.95rem;
+  }
+}

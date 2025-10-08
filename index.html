@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Monthsary</title>
+    <!-- Romantic fonts for a love-letter feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <img src="kawwaii_bunny_1.gif" alt="Kawaii Bunny" style="width:250px; height: auto; margin-bottom: 20px;border-radius: 15px;">
+    <h1 id="monthsary-heading">Happy 7<sup style="font-size:0.5em; vertical-align:super;">th</sup> Monthsary</h1>
+    <h1>My Love!</h1>
+    <button class="read-me">Read Letter</button>
+    <div class="modal-backdrop"></div>
+    <div class="letter-modal">
+        <div class="letter-paper">
+            <img src="us_1.jpg" alt="Us - 1st monthsary" style="width:100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+            <p class="letter-content">Happy 1st monthsary, my dearest! From the first smile to the tiniest shared moment, this month proved how beautifully our hearts fit together. Thank you for the warmth you bring to my life. Here's to the many months we'll celebrate together.</p>
+        </div>
+
+        <div class="letter-paper">
+            <img src="us_2.jpg" alt="Us - 2nd monthsary" style="width:100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+            <p class="letter-content">Happy 2nd monthsary, love. Two months of learning one another, dreaming together, and finding comfort in each other's presence — even when we're apart. You make every day sweeter. I'm so grateful for you.</p>
+        </div>
+
+        <div class="letter-paper">
+            <img src="us_3.jpg" alt="Us - 3rd monthsary" style="width:100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+            <p class="letter-content">Happy 3rd monthsary! Three months of laughter, late-night talks, and tiny rituals that have become ours. Your love gives me courage and calm — I cherish every memory we've made so far.</p>
+        </div>
+
+        <div class="letter-paper">
+            <img src="us_4.jpg" alt="Us - 4th monthsary" style="width:100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+            <p class="letter-content">Happy 4th monthsary, my heart. Four months in and I still find new reasons to fall for you every day. Thank you for being patient, playful, and endlessly loving. I look forward to the adventures ahead.</p>
+        </div>
+
+        <div class="letter-paper">
+            <img src="us_5.jpg" alt="Us - 5th monthsary" style="width:100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+            <p class="letter-content">Happy 5th monthsary! Five months of growing closer, and my gratitude for you keeps growing too. Meeting you again after our first LDR made this month extra special. Even apart, those memories keep me smiling.</p>
+        </div>
+
+        <div class="letter-paper">
+            <img src="us_6.jpg" alt="Us - 6th monthsary" style="width:100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+            <p class="letter-content">Happy 6th monthsary — half a year of loving you. This milestone feels special because of every ordinary day we turned into something meaningful. Even with the distance and our little fights, our love always finds a way to grow stronger. I love you more than words can say. Here's to the next six months and beyond.</p>
+        </div>
+
+        <div class="letter-paper">
+            <p class="letter-content" id="today-monthsary">Today is our monthsasry.</p>
+        </div>
+
+        <div class="letter-btns">
+            <button class="Previous-letter">Previous</button>
+            <button class="Next-letter">Next</button>
+        </div>
+    </div>
+
+    <script>
+        // Modal & letter navigation
+        document.addEventListener('DOMContentLoaded', function () {
+            // -- monthsary auto-calc --
+            // start date: 2025-03-08 (MM/DD/YY provided by user: 03/08/25)
+            (function updateMonthsary() {
+                const start = new Date(2025, 2, 8); // months are 0-indexed: 2 => March
+                const today = new Date();
+
+                // Calculate full months difference between start and today.
+                // We'll count each change of month boundary as +1 month anniversary.
+                const yearsDiff = today.getFullYear() - start.getFullYear();
+                const monthsDiff = today.getMonth() - start.getMonth();
+                // completed full months since start
+                let months = yearsDiff * 12 + monthsDiff;
+
+                // If today's day-of-month is before the start day, the current month
+                // hasn't completed yet, so subtract one.
+                if (today.getDate() < start.getDate()) {
+                    months -= 1;
+                }
+
+                // Ensure non-negative (0 months if not yet a full month)
+                months = Math.max(0, months);
+
+                function ordinal(n) {
+                    const s = ["th", "st", "nd", "rd"];
+                    const v = n % 100;
+                    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+                }
+                // For display, use completed months (with minimum 1 so the start shows as 1st)
+                const displayMonths = Math.max(1, months);
+
+                const heading = document.getElementById('monthsary-heading');
+                if (heading) {
+                    heading.innerHTML = `Happy ${ordinal(displayMonths)} Monthsary`;
+                }
+
+                // Also update document title
+                document.title = `Happy ${ordinal(displayMonths)} Monthsary`;
+
+                // Update the new modal paper text if present
+                const todayPaper = document.getElementById('today-monthsary');
+                if (todayPaper) {
+                    todayPaper.textContent = `Today is our ${ordinal(displayMonths)} monthsary, Love ko! ❤️`;
+                }
+            })();
+
+            // -- end monthsary auto-calc --
+            const readBtn = document.querySelector('.read-me');
+            const modal = document.querySelector('.letter-modal');
+            const backdrop = document.querySelector('.modal-backdrop');
+            const papers = Array.from(modal.querySelectorAll('.letter-paper'));
+            const nextBtn = modal.querySelector('.Next-letter');
+            const prevBtn = modal.querySelector('.Previous-letter');
+            let current = 0;
+
+            function showPaper(index) {
+                if (!papers.length) return;
+                // clamp index to valid range
+                index = Math.max(0, Math.min(index, papers.length - 1));
+                papers.forEach((p, i) => {
+                    p.style.display = i === index ? 'block' : 'none';
+                });
+                updateNavVisibility(index);
+            }
+
+            function updateNavVisibility(index) {
+                // Hide prev if first, hide next if last
+                if (!prevBtn || !nextBtn) return;
+                if (papers.length <= 1) {
+                    prevBtn.style.display = 'none';
+                    nextBtn.style.display = 'none';
+                    return;
+                }
+                prevBtn.style.display = index <= 0 ? 'none' : 'inline-block';
+                nextBtn.style.display = index >= papers.length - 1 ? 'none' : 'inline-block';
+            }
+
+            function openModal(startIndex = 0) {
+                current = Math.max(0, Math.min(startIndex, Math.max(papers.length - 1, 0)));
+                modal.classList.add('open');
+                backdrop.classList.add('open');
+                showPaper(current);
+                // trap key events
+                document.addEventListener('keydown', onKeyDown);
+                // prevent background scroll while modal open
+                document.body.classList.add('modal-open');
+            }
+
+            function closeModal() {
+                modal.classList.remove('open');
+                backdrop.classList.remove('open');
+                document.removeEventListener('keydown', onKeyDown);
+                document.body.classList.remove('modal-open');
+            }
+
+            function onKeyDown(e) {
+                if (e.key === 'Escape') return closeModal();
+                if (e.key === 'ArrowRight') return goNext();
+                if (e.key === 'ArrowLeft') return goPrev();
+            }
+
+            function goNext() {
+                if (!papers.length) return;
+                if (current < papers.length - 1) {
+                    current += 1;
+                    showPaper(current);
+                }
+            }
+
+            function goPrev() {
+                if (!papers.length) return;
+                if (current > 0) {
+                    current -= 1;
+                    showPaper(current);
+                }
+            }
+
+            readBtn.addEventListener('click', function () {
+                openModal(0);
+            });
+
+            nextBtn.addEventListener('click', function () {
+                goNext();
+            });
+
+            prevBtn.addEventListener('click', function () {
+                goPrev();
+            });
+
+            // clicking backdrop closes modal
+            backdrop.addEventListener('click', closeModal);
+
+            // initialize hidden state so CSS display toggles work predictably
+            papers.forEach(p => p.style.display = 'none');
+        });
+    </script>
+    <p style="
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: 'Great Vibes', cursive;
+        font-size: 1.4rem;
+        color: #8b3a46;
+        background: rgba(255,250,244,0.92);
+        padding: 8px 22px;
+        border-radius: 18px;
+        box-shadow: 0 2px 10px rgba(59,47,47,0.07);
+        z-index: 100;
+        pointer-events: none;
+        font-size: 20px;
+    ">
+        Micaella ❤️ Harly
+    </p>
+</body>
+</html>
