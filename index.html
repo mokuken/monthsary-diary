@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+    <div class="hearts-container" aria-hidden="true"></div>
     <img src="kawwaii_bunny_1.gif" alt="Kawaii Bunny" style="width:250px; height: auto; margin-bottom: 20px;border-radius: 15px;">
     <h1 id="monthsary-heading">Happy 7<sup style="font-size:0.5em; vertical-align:super;">th</sup> Monthsary</h1>
     <h1>My Love!</h1>
@@ -68,6 +69,26 @@
         <div class="letter-paper">
             <img src="us_11.jpg" alt="Us - 11th monthsary" style="width:100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
             <p class="letter-content">Happy 11th monthsary, my everything! Eleven months of you, and my world is brighter, warmer, and more beautiful than I could have ever imagined. We've come so far — through laughter, tears, distance, and growth. Through it all, my love for you has only grown stronger. You are my greatest blessing, and I can't wait to celebrate our first year together with you. I love you endlessly, Micaella. ❤️</p>
+        </div>
+
+        <div class="letter-paper anniversary">
+            <img src="us_12.jpg" alt="Us - 1st Anniversary" style="width:100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+            <p class="letter-content">Happy 1st Anniversary, my love! One whole year of loving you — 365 days of laughter, growth, fights, forgiveness, and endless love. You've been my light through every storm, my peace through every chaos. This year taught me what forever looks like, and I want to spend all my forevers with you. Thank you for being you. I love you more than all the stars in the sky. Here's to a lifetime more. I love you, Micaella! ❤️🎉</p>
+        </div>
+
+        <div class="letter-paper">
+            <img src="us_13.jpg" alt="Us - 13th monthsary" style="width:100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+            <p class="letter-content">Happy 13th monthsary, my love! A year and one month of us, and my heart keeps finding new reasons to fall for you. Every passing month reminds me how lucky I am to have you by my side. You're my home, my peace, and my greatest joy. I love you more and more each day.</p>
+        </div>
+
+        <div class="letter-paper">
+            <img src="us_14.jpg" alt="Us - 14th monthsary" style="width:100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+            <p class="letter-content">Happy 14th monthsary, my love! Another beautiful month of us. Fourteen months of sharing laughs, dreams, and even the quiet moments. You make everything feel lighter and brighter just by being you. My heart is so full with you in my life.</p>
+        </div>
+
+        <div class="letter-paper">
+            <img src="us_15.jpg" alt="Us - 15th monthsary" style="width:100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+            <p class="letter-content">Happy 15th monthsary, my love! A year and three months of us, and my love for you keeps growing deeper. You are my sunshine every day, my comfort after a long day, and the one who makes my world complete. I look forward to every moment with you. I love you so much!</p>
         </div>
 
         <div class="letter-paper">
@@ -136,15 +157,86 @@
             const nextBtn = modal.querySelector('.Next-letter');
             const prevBtn = modal.querySelector('.Previous-letter');
             let current = 0;
+            let typeTimer = null;
+            let typeIndex = 0;
+
+            // Store original texts and create a cursor element per letter-content
+            const letterTexts = [];
+            papers.forEach((paper, pi) => {
+                const content = paper.querySelector('.letter-content');
+                if (content && !content.id) {
+                    letterTexts[pi] = content.textContent;
+                    // create cursor span
+                    const cursor = document.createElement('span');
+                    cursor.className = 'type-cursor';
+                    cursor.textContent = '|';
+                    cursor.style.cssText = 'animation: cursorBlink 0.7s step-end infinite; font-weight:100; color:#8b3a46; margin-left:2px;';
+                    content.appendChild(cursor);
+                }
+            });
+
+            function typeText(paperIndex) {
+                const paper = papers[paperIndex];
+                if (!paper) return;
+                const content = paper.querySelector('.letter-content');
+                if (!content || content.id) return; // skip today-monthsary
+                const fullText = letterTexts[paperIndex];
+                if (!fullText) return;
+
+                // Kill any previous typing
+                if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+                typeIndex = 1; // first char already visible
+
+                const cursor = content.querySelector('.type-cursor');
+
+                const speed = Math.max(3, Math.min(10, Math.floor(300 / fullText.length)));
+
+                typeTimer = setInterval(function () {
+                    if (typeIndex < fullText.length) {
+                        content.textContent = fullText.slice(0, typeIndex + 1);
+                        typeIndex++;
+                        if (cursor) content.appendChild(cursor);
+                        if (typeIndex % 3 === 0) {
+                            modal.scrollTop = modal.scrollHeight;
+                        }
+                    } else {
+                        clearInterval(typeTimer);
+                        typeTimer = null;
+                        if (cursor) content.appendChild(cursor);
+                    }
+                }, speed);
+            }
+
+            function stopTyping() {
+                if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+            }
 
             function showPaper(index) {
                 if (!papers.length) return;
-                // clamp index to valid range
                 index = Math.max(0, Math.min(index, papers.length - 1));
+                stopTyping();
                 papers.forEach((p, i) => {
                     p.style.display = i === index ? 'block' : 'none';
                 });
+                modal.scrollTop = 0;
                 updateNavVisibility(index);
+                // Show first letter immediately as a teaser
+                const paper = papers[index];
+                if (paper) {
+                    const content = paper.querySelector('.letter-content');
+                    if (content && !content.id) {
+                        const fullText = letterTexts[index];
+                        const cursor = content.querySelector('.type-cursor');
+                        if (fullText && fullText.length > 0) {
+                            content.textContent = fullText[0];
+                        } else {
+                            content.textContent = '';
+                        }
+                        if (cursor) content.appendChild(cursor);
+                    }
+                }
+                // Start typing after a brief delay for the paper entrance animation
+                setTimeout(function () { typeText(index); }, 350);
             }
 
             function updateNavVisibility(index) {
@@ -216,6 +308,52 @@
 
             // initialize hidden state so CSS display toggles work predictably
             papers.forEach(p => p.style.display = 'none');
+
+            // ===== Floating Hearts Generator =====
+            (function createFloatingHearts() {
+                const container = document.querySelector('.hearts-container');
+                if (!container) return;
+                const symbols = ['♥', '♡', '❤'];
+                const colors = ['rgba(255,255,255,0.1)', 'rgba(255,220,230,0.12)', 'rgba(255,200,210,0.08)'];
+                for (let i = 0; i < 18; i++) {
+                    const heart = document.createElement('span');
+                    heart.textContent = symbols[i % symbols.length];
+                    heart.style.cssText = `
+                        position: absolute;
+                        font-size: ${14 + Math.random() * 22}px;
+                        color: ${colors[i % colors.length]};
+                        left: ${Math.random() * 100}%;
+                        top: ${Math.random() * 100}%;
+                        animation: ${i % 3 === 0 ? 'floatHeart' : 'floatHeartSlow'} ${8 + Math.random() * 6}s ease-in-out infinite;
+                        animation-delay: ${Math.random() * 5}s;
+                        pointer-events: none;
+                        user-select: none;
+                        transform: rotate(${Math.random() * 20 - 10}deg);
+                    `;
+                    container.appendChild(heart);
+                }
+            })();
+
+            // ===== Anniversary Confetti Sparkles =====
+            (function createAnnivConfetti() {
+                const annivPaper = document.querySelector('.letter-paper.anniversary');
+                if (!annivPaper) return;
+                const sparkles = ['✦', '✧', '♦', '♥', '☆'];
+                for (let i = 0; i < 10; i++) {
+                    const spark = document.createElement('span');
+                    spark.className = 'anniv-sparkle';
+                    spark.textContent = sparkles[i % sparkles.length];
+                    spark.style.cssText = `
+                        left: ${5 + Math.random() * 90}%;
+                        top: ${Math.random() * 20}%;
+                        font-size: ${10 + Math.random() * 12}px;
+                        color: ${['#d4af37', '#ffd700', '#b8860b', '#fff3c9'][i % 4]};
+                        animation-delay: ${Math.random() * 3}s;
+                        animation-duration: ${3 + Math.random() * 3}s;
+                    `;
+                    annivPaper.appendChild(spark);
+                }
+            })();
         });
     </script>
     <p style="
